@@ -10,13 +10,13 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/react": "^5.0.6",
+    "@astrojs/react": "^7.0.1",
     "@fontsource/jetbrains-mono": "^5.2.6",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.1.12",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.8",
-    "astro": "^6.4.2",
+    "astro": "^7.3.8",
     "motion": "^12.33.0",
     "react": "^19.1.1",
     "react-device-detect": "^2.2.3",
