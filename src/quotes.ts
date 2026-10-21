@@ -284,4 +284,12 @@ export const quotes: Quote[] = [
       isAURL: true,
     },
   },
+  {
+    text: "Models do not produce simplicity. They hedge, for completeness. That's your value. The lack of this skill is called 'AI slop'.",
+    author: 'Simon Eskildsen (turbopuffer CEO)',
+    source: {
+      text: "https://x.com/sirupsen/status/2112909370518581481",
+      isAURL: true,
+    },
+  },
 ];
