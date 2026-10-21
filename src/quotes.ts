@@ -38,9 +38,9 @@ export const quotes: Quote[] = [
       isAURL: true,
     },
   },
-  {
-    text: "Do you want me to take your unstructured monolith and break it down into an unstructured set of microservices?",
-  },
+  // {
+  //   text: "Do you want me to take your unstructured monolith and break it down into an unstructured set of microservices?",
+  // },
   // {
   //   text: 'There are two hard things in Computer Science: cache invalidation and naming things.',
   //   author: 'Phil Karlton',
