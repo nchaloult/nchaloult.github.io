@@ -22,14 +22,14 @@ export const quotes: Quote[] = [
       isAURL: true,
     },
   },
-  {
-    text: "What does it say about the state of computer science education that one must make a case for teaching how to think clearly?",
-    author: "Leslie Lamport",
-    source: {
-      text: "http://lamport.azurewebsites.net/pubs/pubs.html#teaching-concurrency",
-      isAURL: true,
-    },
-  },
+  // {
+  //   text: "What does it say about the state of computer science education that one must make a case for teaching how to think clearly?",
+  //   author: "Leslie Lamport",
+  //   source: {
+  //     text: "http://lamport.azurewebsites.net/pubs/pubs.html#teaching-concurrency",
+  //     isAURL: true,
+  //   },
+  // },
   {
     text: "While fault tolerance is a highly desired goal, it comes with its own pitfalls: it often hides persistent underlying problems. Fault tolerance is fault masking.",
     author: "Baker et al.",
