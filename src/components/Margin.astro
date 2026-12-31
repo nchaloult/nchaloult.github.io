@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getReadTimeMinutes } from "../posts.ts";
+
+// The writing in a paper's top margin, like the heading of a school assignment.
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { post } = Astro.props;
+const { publishDate } = post.data;
+---
+
+<div class="margin">
+  <div>
+    <p>Nick Chaloult</p>
+    <time datetime={publishDate.toISOString().slice(0, 10)}>
+      {
+        publishDate.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          timeZone: "UTC",
+        })
+      }
+    </time>
+  </div>
+  <p>{getReadTimeMinutes(post)} min read</p>
+</div>
+
+<style>
+  .margin {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--ink-2);
+  }
+</style>

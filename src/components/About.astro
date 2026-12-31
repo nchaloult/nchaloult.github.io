@@ -1,0 +1,109 @@
+---
+import { getBreakableUrl } from "../utils.ts";
+
+const links = [
+  ["Email", "mailto:npchaloult@gmail.com", "npchaloult@gmail.com"],
+  ["GitHub", "https://github.com/nchaloult", "github.com/nchaloult"],
+  [
+    "LinkedIn",
+    "https://linkedin.com/in/nchaloult",
+    "linkedin.com/in/nchaloult",
+  ],
+  ["Resume", "/resume.pdf", "Last updated in March 2024"],
+];
+---
+
+<section aria-labelledby="about-heading">
+  <h2 id="about-heading">About</h2>
+  <p>
+    An outcome-driven Software Engineer who is eager to learn and go deep, build
+    with intention and a high level of craftsmanship, and design with uncommon
+    care.
+  </p>
+  <p>
+    Always discovering better ways to write maintainable and testable software,
+    learning from folks who have done it at scale. Enthralled with every layer
+    of the stack, from architecting systems, to profiling and tuning databases,
+    to designing web frontends. Relentlessly learning about how computers work.
+    In-tune with business incentives.
+  </p>
+  <p>Currently interested in:</p>
+  <ul>
+    <li>
+      Experimenting with AI in hopes of delivering outsized business value (<a
+        href="https://youtu.be/gpVETZnY9Y0?si=jDp8qW6sSxdGkhBb&t=3482"
+        target="_blank"
+        rel="noopener noreferrer">wandering the impact desert</a
+      >)
+    </li>
+    <li>
+      Systems programming (<a
+        href="https://nycsystems.xyz"
+        target="_blank"
+        rel="noopener noreferrer">nycsystems.xyz</a
+      >)
+    </li>
+    <li>
+      Distributed systems testing tools (<a
+        href="https://jepsen.io/"
+        target="_blank"
+        rel="noopener noreferrer">jepsen.io</a
+      >)
+    </li>
+    <li>
+      New version control systems (<a
+        href="https://jj-vcs.github.io"
+        target="_blank"
+        rel="noopener noreferrer">jj-vcs.github.io</a
+      >)
+    </li>
+  </ul>
+  <p>Nick is a proud father and stepfather.</p>
+  <dl>
+    {
+      links.map(([name, href, text]) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              set:html={getBreakableUrl(text)}
+            />
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  dl {
+    margin: 0.5rem 0 0;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+  }
+
+  dt {
+    color: var(--ink-2);
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

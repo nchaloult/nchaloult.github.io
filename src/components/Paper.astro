@@ -1,0 +1,107 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getPostPath } from "../posts.ts";
+import Margin from "./Margin.astro";
+
+// A sheet of college-ruled, three-hole-punched paper. Without a post, it's
+// blank.
+interface Props {
+  post?: CollectionEntry<"blog">;
+  heading?: "h2" | "h3";
+  style?: string;
+}
+
+const { post, heading: Heading = "h3", style } = Astro.props;
+---
+
+<li class="paper" style={style} aria-hidden={post ? undefined : "true"}>
+  {
+    post && (
+      <>
+        <Margin post={post} />
+        <Heading class="title">
+          <a href={getPostPath(post)}>{post.data.title}</a>
+        </Heading>
+        {post.data.subtitle && <p class="subtitle">{post.data.subtitle}</p>}
+      </>
+    )
+  }
+</li>
+
+<style>
+  .paper {
+    --line: 1.75rem;
+    --top: 4.25rem;
+    position: relative;
+    box-sizing: border-box;
+    width: var(--paper-width);
+    aspect-ratio: 8.5 / 11;
+    padding: 0 1rem 0 3.25rem;
+    border-radius: 3px;
+    rotate: var(--tilt);
+    background:
+      radial-gradient(
+          circle at 50% 46%,
+          var(--hole) 0.36rem,
+          var(--hole-edge) 0.42rem,
+          #0000 0.46rem
+        )
+        0.7rem 0 / 1rem calc(100% / 3) repeat-y,
+      linear-gradient(var(--margin-line) 0 0) 2.6rem 0 / 1px 100% no-repeat,
+      repeating-linear-gradient(var(--rule) 0 1px, #0000 0 var(--line)) 0
+        var(--top) / 100% 100% no-repeat,
+      var(--paper);
+    box-shadow:
+      0 0 0 1px var(--paper-edge),
+      0 1px 2px var(--shadow),
+      0 8px 18px -8px var(--shadow);
+  }
+
+  .paper > :global(.margin) {
+    box-sizing: border-box;
+    /* The extra sits each line of text down onto its rule. */
+    height: calc(var(--top) + 0.4rem);
+    padding-top: 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.2rem;
+  }
+
+  .title,
+  .subtitle {
+    line-height: var(--line);
+  }
+
+  .title {
+    width: fit-content;
+    font-size: 1.3rem;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  a:focus-visible {
+    outline: none;
+  }
+
+  .paper:has(a:focus-visible) {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+  }
+
+  /* Makes the whole paper the link's hit area. */
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .subtitle {
+    color: var(--ink-2);
+  }
+</style>

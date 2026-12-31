@@ -1,11 +1,14 @@
 ---
-import { getCollection, render } from "astro:content";
-import { Image, getImage } from "astro:assets";
+import { render } from "astro:content";
+import { Image } from "astro:assets";
 import Layout from "../../layouts/Layout.astro";
-import HomeLink from "../../components/HomeLink.astro";
+import BackLink from "../../components/BackLink.astro";
+import Margin from "../../components/Margin.astro";
+import { getPosts } from "../../posts.ts";
+import { getBreakableUrl } from "../../utils.ts";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
+  const posts = await getPosts();
   return posts.map((post) => ({
     params: { id: post.id },
     props: { post },
@@ -13,99 +16,256 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+const { title, subtitle, heroImage, heroCaption, heroSourceURL } = post.data;
 const { Content } = await render(post);
 
-const WORDS_PER_MINUTE = 175;
-const wordCount = post.body?.trim().split(/\s+/).length ?? 0;
-const readTimeMinutes = Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE));
-
-// Resolve the hero image at build time to get its optimized src for preloading.
-const heroImage = post.data.heroImage;
-const resolvedHeroImage = heroImage
-  ? await getImage({ src: heroImage, format: "webp" })
-  : null;
+// The paper's rules, which blur into the page one by one. A blurred line is only
+// a gradient, so each one is drawn that way, wider and fainter than the last.
+// That costs nothing while scrolling, unlike a backdrop-filter.
+const rules = [0, 0.6, 1.3, 2.4, 4.2, 7].map((blur, i) => ({
+  top: `${i * 1.75}rem`,
+  height: `${1 + blur * 5}px`,
+  opacity: (1 / (1 + blur * 0.32)).toFixed(2),
+}));
 ---
 
-<Layout>
-  {
-    resolvedHeroImage && (
-      <head>
-        <link
-          rel="preload"
-          as="image"
-          type="image/webp"
-          href={resolvedHeroImage.src}
-        />
-      </head>
-    )
-  }
-  <div class="flex justify-center p-8">
-    <div class="w-full max-w-2xl flex flex-col gap-8">
-      <nav>
-        <HomeLink />
-      </nav>
-
-      <article class="w-full max-w-2xl flex flex-col gap-8">
-        <header class="flex flex-col gap-2 border-b border-gruvbox-bg1 pb-4">
-          <div class="flex gap-4 text-sm text-gruvbox-teal">
-            <time>
-              {
-                post.data.publishDate.toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                  timeZone: "UTC",
-                })
-              }
-            </time>
-            <span aria-hidden="true">·</span>
-            <small class="text-sm">{readTimeMinutes} min read</small>
-          </div>
-          <h1 class="text-3xl font-bold font-['new-spirit']">
-            {post.data.title}
-          </h1>
-          <h2 class="text-base text-gruvbox-gray">{post.data.subtitle}</h2>
-        </header>
-        <div class="flex flex-col gap-2">
-          {
-            heroImage && (
-              <Image
-                src={heroImage}
-                alt={post.data.heroCaption ?? ""}
-                class="w-full h-auto rounded-lg ring-1 ring-neutral-950/15"
-                loading="eager"
-                fetchpriority="high"
-                format="webp"
-              />
-            )
-          }
-          {
-            post.data.heroCaption && (
-              <figcaption class="flex flex-col gap-2 text-sm text-gruvbox-gray">
-                {post.data.heroCaption}
-                {post.data.heroSourceURL && (
+<Layout title={title} description={subtitle} type="article" class="sheet">
+  <div class="rules" aria-hidden="true">
+    {rules.map((style) => <i style={style} />)}
+  </div>
+  <main>
+    <article>
+      <nav class="top"><BackLink /></nav>
+      <Margin post={post} />
+      <header>
+        <h1>{title}</h1>
+        {subtitle && <p class="subtitle">{subtitle}</p>}
+      </header>
+      {
+        heroImage && (
+          <figure>
+            <Image
+              src={heroImage}
+              alt={heroCaption ?? ""}
+              loading="eager"
+              fetchpriority="high"
+              format="webp"
+            />
+            {heroCaption && (
+              <figcaption>
+                {heroCaption}
+                {heroSourceURL && (
                   <a
-                    href={post.data.heroSourceURL}
+                    href={heroSourceURL}
                     target="_blank"
                     rel="noopener noreferrer"
-                  >
-                    {post.data.heroSourceURL}
-                  </a>
+                    set:html={getBreakableUrl(heroSourceURL)}
+                  />
                 )}
               </figcaption>
-            )
-          }
-        </div>
-        <div
-          class="prose prose-invert prose-headings:font-heading text-gruvbox-text prose-headings:text-gruvbox-green prose-strong:text-gruvbox-text prose-li:text-gruvbox-text prose-a:text-gruvbox-yellow prose-a:no-underline prose-a:hover:underline [--tw-prose-bullets:var(--color-gruvbox-text)] [--tw-prose-counters:var(--color-gruvbox-text)] [--tw-prose-quote-borders:var(--color-gruvbox-bg1)] prose-blockquote:not-italic [&_blockquote_p]:font-['new-spirit'] [&_blockquote_p]:text-gruvbox-text [&_blockquote_footer_cite]:text-gruvbox-teal [&_blockquote_footer_cite]:not-italic"
-        >
-          <Content />
-        </div>
-      </article>
-
-      <nav>
-        <HomeLink />
-      </nav>
-    </div>
-  </div>
+            )}
+          </figure>
+        )
+      }
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+    <nav><BackLink /></nav>
+  </main>
 </Layout>
+
+<style>
+  main {
+    position: relative;
+    width: min(37rem, 100% - 3rem);
+    margin: 0 auto;
+    padding: 1.5rem 0 6rem;
+    font-size: 1.1875rem;
+    line-height: 1.62;
+  }
+
+  .rules {
+    --top: 8.75rem;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 20rem;
+    overflow: clip;
+  }
+
+  i {
+    position: absolute;
+    inset-inline: 0;
+    margin-top: var(--top);
+    translate: 0 -50%;
+    /* Roughly a bell curve, like a real blur. */
+    background: linear-gradient(
+      #0000,
+      color-mix(in srgb, var(--rule) 14%, #0000) 20%,
+      color-mix(in srgb, var(--rule) 60%, #0000) 36%,
+      var(--rule) 50%,
+      color-mix(in srgb, var(--rule) 60%, #0000) 64%,
+      color-mix(in srgb, var(--rule) 14%, #0000) 80%,
+      #0000
+    );
+  }
+
+  i:first-child {
+    translate: none;
+    background: var(--rule);
+  }
+
+  /* The red margin line, sharp at the top and then blurred. */
+  .rules::before,
+  .rules::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - min(18.5rem, 50% - 1.5rem) - 0.75rem);
+    width: 1px;
+    background: linear-gradient(var(--margin-line) 45%, #0000 80%);
+  }
+
+  .rules::after {
+    width: 9px;
+    margin-left: -4px;
+    background: linear-gradient(90deg, #0000, var(--margin-line), #0000);
+    opacity: 0.45;
+    mask: linear-gradient(#0000 50%, #000 75%, #0000);
+  }
+
+  .top {
+    margin-bottom: 1.25rem;
+  }
+
+  article > :global(.margin) {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+  }
+
+  header {
+    padding: 9.5rem 0 2.25rem;
+  }
+
+  h1 {
+    width: fit-content;
+    font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .subtitle {
+    margin-top: 0.9rem;
+    font-size: 1.4375rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 2.25rem;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 3px;
+  }
+
+  figcaption {
+    flex: 1 1 13rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  figcaption a {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .prose {
+    margin-bottom: 3.5rem;
+    overflow-wrap: break-word;
+  }
+
+  .prose > :global(* + *) {
+    margin-top: 1.25em;
+  }
+
+  .prose > :global(:is(h2, h3, h4)) {
+    margin-top: 2em;
+  }
+
+  .prose > :global(:is(h2, h3, h4) + *) {
+    margin-top: 0.6em;
+  }
+
+  .prose :global(p) {
+    text-wrap: pretty;
+  }
+
+  .prose :global(:is(ul, ol)) {
+    padding-left: 1.4em;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 0.4em;
+  }
+
+  .prose :global(blockquote) {
+    margin-inline: 2rem;
+  }
+
+  .prose :global(blockquote footer) {
+    margin-top: 0.4em;
+    color: var(--ink-2);
+  }
+
+  .prose :global(cite) {
+    font-style: normal;
+  }
+
+  .prose :global(:is(code, pre)) {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.84em;
+  }
+
+  .prose :global(pre) {
+    overflow-x: auto;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line-ui);
+    border-radius: 6px;
+    font-size: 0.8em;
+  }
+
+  .prose :global(pre code) {
+    font-size: inherit;
+  }
+
+  .prose :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .prose :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--line-ui);
+    margin-block: 2.5em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rules {
+      view-transition-name: paper;
+    }
+
+    h1 {
+      view-transition-name: title;
+    }
+  }
+</style>

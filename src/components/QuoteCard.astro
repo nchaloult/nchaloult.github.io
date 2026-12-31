@@ -1,0 +1,188 @@
+---
+import { quotes } from "../quotes.ts";
+import { getBreakableUrl } from "../utils.ts";
+
+// Number the quotes according to their order in src/quotes.ts, then shuffle
+// them at build time. "Reroll" advances to the next one, so you won't see the
+// same quote more than once until you've seen all of them.
+//
+// Knuth shuffle algo implementation.
+// https://stackoverflow.com/a/2450976
+const shuffledQuotes = quotes.map((quote, i) => ({ num: i + 1, ...quote }));
+for (let i = shuffledQuotes.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [shuffledQuotes[i], shuffledQuotes[j]] = [
+    shuffledQuotes[j],
+    shuffledQuotes[i],
+  ];
+}
+---
+
+<aside id="quotes" aria-label="Quotes">
+  <button type="button" class="button js">
+    <svg
+      width="12"
+      height="12"
+      fill="none"
+      viewBox="4 4 16 16"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <path
+        d="M11.25 4.75 8.75 7l2.5 2.25M12.75 19.25 15.25 17l-2.5-2.25M9.75 7h3.5A6 6 0 0 1 19.25 13v.25M14.25 17h-3.5a6 6 0 0 1-6-6v-.25"
+      ></path>
+    </svg>
+    Reroll
+  </button>
+  <div aria-live="polite">
+    {
+      shuffledQuotes.map((quote, i) => (
+        <figure class:list={[i === 0 && "on"]}>
+          <small>
+            Quote #{quote.num} of {quotes.length}
+          </small>
+          <blockquote>“{quote.text}”</blockquote>
+          <figcaption>
+            <span>{quote.author ?? "Unknown"}</span>
+            {quote.source &&
+              (quote.source.isAURL ? (
+                <a
+                  href={quote.source.text}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  set:html={getBreakableUrl(quote.source.text)}
+                />
+              ) : (
+                <cite>{quote.source.text}</cite>
+              ))}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</aside>
+
+<style>
+  aside {
+    position: relative;
+    border: 1px solid var(--line-ui);
+    border-radius: 8px;
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1;
+  }
+
+  /* Every quote shares one grid cell, so the box is always as tall as the
+     longest quote and rerolling never moves the page. */
+  div {
+    display: grid;
+  }
+
+  figure {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    visibility: hidden;
+  }
+
+  .on {
+    visibility: visible;
+  }
+
+  small {
+    line-height: 2rem;
+    color: var(--ink-2);
+  }
+
+  blockquote {
+    margin-top: auto;
+    text-wrap: pretty;
+  }
+
+  figcaption {
+    margin-bottom: auto;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  figcaption a {
+    overflow-wrap: anywhere;
+  }
+
+  figcaption cite {
+    font-style: normal;
+  }
+
+  /* An outgoing quote slides away to the left while the next one slides in from
+     the right. The curve is a critically-damped, 300ms spring. */
+  @media (prefers-reduced-motion: no-preference) {
+    figure > :not(small) {
+      --spring: linear(
+        0,
+        0.079,
+        0.236,
+        0.403,
+        0.551,
+        0.671,
+        0.764,
+        0.833,
+        0.883,
+        0.919,
+        0.944,
+        0.962,
+        0.974,
+        0.983,
+        0.988,
+        0.992,
+        0.995,
+        0.997,
+        0.998,
+        0.998,
+        1
+      );
+      opacity: 0;
+      translate: 10px;
+      visibility: hidden;
+      transition:
+        opacity 0.3s var(--spring),
+        translate 0.3s var(--spring),
+        visibility 0s 0.3s;
+    }
+
+    .on > :not(small) {
+      opacity: 1;
+      translate: 0;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    .off > :not(small) {
+      translate: -10px;
+    }
+  }
+</style>
+
+<script>
+  const card = document.querySelector("#quotes")!;
+  const items = card.querySelectorAll("figure");
+  let current = 0;
+
+  card.querySelector("button")!.addEventListener("click", () => {
+    card.querySelector(".off")?.classList.remove("off");
+    items[current].className = "off";
+    current = (current + 1) % items.length;
+    items[current].className = "on";
+  });
+</script>
