@@ -10,20 +10,30 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.3.2",
-    "@astrojs/react": "^7.0.1",
-    "@fontsource/jetbrains-mono": "^5.2.6",
-    "@tailwindcss/typography": "^0.5.19",
-    "@tailwindcss/vite": "^4.1.12",
-    "@types/react": "^19.1.12",
-    "@types/react-dom": "^19.1.8",
-    "astro": "^7.3.8",
-    "motion": "^12.33.0",
-    "react": "^19.1.1",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/react": "^7.1.11",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.5.3",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
     "react-device-detect": "^2.2.3",
-    "react-dom": "^19.1.1",
+    "react-dom": "^19.3.1",
     "rehype-external-links": "^3.0.0",
-    "tailwindcss": "^4.1.12"
+    "tailwindcss": "^4.3.5"
+  },
+  "overrides": {
+    "hast-util-raw": "^9.2.2",
+    "parse5": "^8.1.1",
+    "postcss-selector-parser": "^6.1.6",
+    "ua-parser-js": "^1.0.42",
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   },
   "devDependencies": {
     "prettier": "3.8.1",
