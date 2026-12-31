@@ -1,33 +1,47 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import ArticleLink from "../../components/ArticleLink.astro";
+import BackLink from "../../components/BackLink.astro";
+import Paper from "../../components/Paper.astro";
+import { getPosts } from "../../posts.ts";
 
-const posts = (await getCollection("blog")).sort(
-  (a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime(),
-);
+const posts = await getPosts();
 ---
 
-<Layout>
-  <div class="flex flex-col items-center p-8">
-    <main class="w-full max-w-2xl flex flex-col gap-8">
-      <h1 class="text-3xl mb-16">Writing</h1>
-
+<Layout title="Writing">
+  <main>
+    <nav><BackLink /></nav>
+    <h1>Writing</h1>
+    <ol role="list">
       {
-        posts.map((post) => (
-          <ArticleLink
-            title={post.data.title}
-            subtitle={post.data.subtitle}
-            href={`/blog/${post.id}`}
-            date={post.data.publishDate.toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-              timeZone: "UTC",
-            })}
+        posts.map((post, i) => (
+          <Paper
+            post={post}
+            heading="h2"
+            style={`--tilt:${i % 2 ? 0.8 : -0.8}deg`}
           />
         ))
       }
-    </main>
-  </div>
+    </ol>
+  </main>
 </Layout>
+
+<style>
+  main {
+    width: min(66rem, 100% - 3rem);
+    margin: 0 auto;
+    padding: 2rem 0 6rem;
+  }
+
+  h1 {
+    margin: 2.5rem 0 2rem;
+  }
+
+  ol {
+    --paper-width: min(19rem, 100%);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    padding: 0;
+    list-style: none;
+  }
+</style>

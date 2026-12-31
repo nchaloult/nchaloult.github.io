@@ -2,8 +2,6 @@
   "semi": true,
   "htmlWhitespaceSensitivity": "css",
   "printWidth": 80,
-  "plugins": ["prettier-plugin-tailwindcss", "prettier-plugin-astro"],
-  "tailwindFunctions": ["clsx", "cn"],
-  "tailwindStylesheet": "src/styles/global.css",
+  "plugins": ["prettier-plugin-astro"],
   "tabWidth": 2
 }

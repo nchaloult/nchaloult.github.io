@@ -1,0 +1,174 @@
+---
+import { getPosts } from "../posts.ts";
+import Paper from "./Paper.astro";
+
+// Until there are this many articles, blank sheets fill out the stack.
+const MIN_PAPERS = 3;
+
+const posts = await getPosts();
+const papers = [
+  ...posts,
+  ...Array<undefined>(Math.max(0, MIN_PAPERS - posts.length)).fill(undefined),
+];
+
+const tilts = papers.map(
+  (_, i) => (i % 2 ? 1 : -1) * (1 + Math.random() * (i ? 4 : 1)),
+);
+---
+
+<section id="writing" aria-labelledby="writing-heading">
+  <header>
+    <h2 id="writing-heading">Writing</h2>
+    <button type="button" class="button js" id="spread">Spread out</button>
+  </header>
+
+  <div class="deck">
+    <button
+      type="button"
+      class="button arrow js"
+      data-direction="-1"
+      aria-label="Bring the bottom paper to the top"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M13 8H3m4.5-4.5L3 8l4.5 4.5"></path>
+      </svg>
+    </button>
+    <ol role="list">
+      {
+        papers.map((post, i) => (
+          <Paper
+            post={post}
+            style={`--tilt:${tilts[i].toFixed(1)}deg;--z:${papers.length - i}`}
+          />
+        ))
+      }
+    </ol>
+    <button
+      type="button"
+      class="button arrow js"
+      data-direction="1"
+      aria-label="Move the top paper to the bottom"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"></path>
+      </svg>
+    </button>
+  </div>
+  <p class="sr-only" aria-live="polite"></p>
+</section>
+
+<style>
+  section {
+    --paper-width: min(19rem, 100vw - 5rem);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+  }
+
+  .deck {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.75rem, 6vw, 3.5rem);
+  }
+
+  ol {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    isolation: isolate;
+  }
+
+  ol > :global(li) {
+    grid-area: 1 / 1;
+    z-index: var(--z);
+  }
+
+  .arrow {
+    /* Papers fly behind the arrows, so that they can always be pressed. */
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Spread out: every paper gets its own spot on the desk. */
+  .spread .arrow {
+    display: none;
+  }
+
+  .spread .deck {
+    margin-inline: calc(50% - min(33rem, 50vw - 1.5rem));
+  }
+
+  .spread ol {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.5rem;
+  }
+
+  /* On phones, the arrows go below the stack so that thumbs don't cover it. */
+  @media (max-width: 34rem) {
+    .deck {
+      flex-wrap: wrap;
+      gap: 1.75rem 1.25rem;
+    }
+
+    ol {
+      order: -1;
+      flex: 0 0 100%;
+      justify-content: center;
+    }
+  }
+
+  /* Without JS, the papers are always spread out. */
+  @media (scripting: none) {
+    .deck {
+      margin-inline: calc(50% - min(33rem, 50vw - 1.5rem));
+    }
+
+    ol {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    ol > :global(li) {
+      transition: rotate 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+    }
+
+    /* Hands the paper that you open over to the article page, and back. */
+    ol > :global(.open) {
+      view-transition-name: paper;
+    }
+
+    ol > :global(.open .title) {
+      view-transition-name: title;
+    }
+  }
+</style>
+
+<script>
+  import "../scripts/paper-stack.ts";
+</script>

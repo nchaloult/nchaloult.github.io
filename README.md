@@ -1,5 +1,9 @@
 # [nchaloult.com](https://nchaloult.com)
 
-My personal website/link hub. Inspired by [shells](https://en.wikipedia.org/wiki/Unix_shell) and [man pages](https://en.wikipedia.org/wiki/Man_page). Color scheme is based off of [gruvbox dark](https://github.com/morhetz/gruvbox).
+My personal website. Articles are sheets of college-ruled paper, stacked on a desk.
 
-![nchaloult.com landing page](https://user-images.githubusercontent.com/31291920/149075489-7364ab93-5d61-4c06-b13c-793066e91f58.png)
+- Articles are Markdown files in `src/content/blog`. `subtitle` and the hero image are optional. Until there are three articles, blank sheets fill out the stack.
+- Quotes live in `src/quotes.ts`.
+- There's no client-side framework. The only JS is the inline script behind the quote box and the paper stack, and the site works without it.
+- Fonts are subsetted and self-hosted. See `src/assets/fonts/README.md` before using characters outside of Latin-1.
+- The dark color scheme is based on [gruvbox dark](https://github.com/morhetz/gruvbox).

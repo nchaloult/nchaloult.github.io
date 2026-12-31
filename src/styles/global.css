@@ -1,53 +1,177 @@
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/700.css";
+:root {
+  color-scheme: light dark;
 
-@import "tailwindcss";
-@plugin "@tailwindcss/typography";
-
-@theme {
-  --font-heading: "new-spirit", serif;
-  --font-prose: "Figtree", sans-serif;
-  --font-mono:
-    "JetBrains Mono", source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
-
-  /* Gruvbox dark */
-  --color-gruvbox-bg: #282828;
-  --color-gruvbox-bg0-s: #32302f;
-  --color-gruvbox-bg1: #3c3836;
-  --color-gruvbox-bg3: #665c54;
-  --color-gruvbox-text: #ebdbb2;
-  --color-gruvbox-green: #83b871;
-  --color-gruvbox-teal: #779b8d;
-  --color-gruvbox-yellow: #d18f1e;
-  --color-gruvbox-gray: #928374;
-
-  /* Custom shadows (based on the following)
-   * - https://x.com/PixelJanitor/status/1623358514440859649
-   * - https://codepen.io/DerekBriggs/details/QWBPPyr
-   */
-  --shadow-input:
-    0px 1px 0px -1px var(--tw-shadow-color),
-    0px 1px 1px -1px var(--tw-shadow-color),
-    0px 1px 2px -1px var(--tw-shadow-color),
-    0px 2px 4px -2px var(--tw-shadow-color),
-    0px 3px 6px -3px var(--tw-shadow-color);
-  --shadow-highlight:
-    inset 0px 0px 0px 1px var(--tw-shadow-color),
-    inset 0px 1px 0px var(--tw-shadow-color);
+  --desk: #eceef1;
+  --paper: #fdfdfd;
+  --paper-edge: rgb(30 40 60 / 0.09);
+  --shadow: rgb(30 40 60 / 0.3);
+  --ink: #1f2329;
+  --ink-2: #59616b;
+  --link: #1f4fa3;
+  --rule: #c3d6ee;
+  --margin-line: #efb3b5;
+  --hole: #dfe2e7;
+  --hole-edge: #bcc2ca;
+  --line-ui: #cdd2d9;
+  --button: #fdfdfd;
 }
 
-@layer base {
-  body {
-    /* @apply bg-gruvbox-background text-gruvbox-text selection:bg-gruvbox-green/25 font-mono text-sm/5; */
-    @apply bg-gruvbox-bg font-prose text-base/6 text-gruvbox-text selection:bg-gruvbox-green/25;
-  }
-
-  a {
-    @apply text-gruvbox-yellow hover:underline focus:outline-gruvbox-yellow;
+/* Gruvbox dark, https://github.com/morhetz/gruvbox */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #1b1c1c;
+    --paper: #282828;
+    --paper-edge: rgb(235 219 178 / 0.09);
+    --shadow: rgb(0 0 0 / 0.6);
+    --ink: #ebdbb2;
+    --ink-2: #a89984;
+    --link: #d79921;
+    --rule: #3b4b5a;
+    --margin-line: #6b3b36;
+    --hole: #1b1c1c;
+    --hole-edge: #121313;
+    --line-ui: #4a4541;
+    --button: #282828;
   }
 }
 
-.border {
-  background-clip: padding-box;
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  /* Keeps the overflow on <body> from applying to the viewport instead, where
+     Firefox would let you pan to whatever it clips. */
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font: 1.125rem/1.55 var(--font-serif);
+  /* Papers can fly past the edge of small screens. */
+  overflow-x: clip;
+}
+
+/* An article is one big sheet of paper. */
+body.sheet {
+  background: var(--paper);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+a:not(:hover) {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--link) 25%, transparent);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  height: 2.25rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--line-ui);
+  border-radius: 2rem;
+  background: var(--button);
+  color: var(--ink);
+  font: 650 0.875rem/1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.button:hover {
+  border-color: var(--ink-2);
+}
+
+/* These curves are critically-damped springs: 75ms with a mouse, and 125ms with
+   a finger so that it can be seen from underneath one. */
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition: scale 0.1s linear(0, 0.9848, 1);
+  }
+
+  .button:active {
+    scale: 0.94;
+  }
+
+  @media (pointer: coarse) {
+    .button {
+      transition: scale 0.15s linear(0, 0.7638, 0.9743, 0.9977, 1);
+    }
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Controls that only work with JS. */
+@media (scripting: none) {
+  .js {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.38s;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.25s;
+  }
+
+  ::view-transition-old(paper) {
+    animation-duration: 0.16s;
+  }
 }
